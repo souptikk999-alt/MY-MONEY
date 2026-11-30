@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827"><meta name="description" content="MY MONEY personal finance manager">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
+<title>MY MONEY | Personal Finance</title><link rel="stylesheet" href="style.css">
+</head><body>
+<div id="authScreen" class="auth-screen hidden">
+ <div class="auth-card"><div class="logo">₹</div><h1>MY MONEY</h1><p id="authHint">Secure access to your money manager</p>
+ <form id="loginForm"><label>Password<input id="loginPassword" type="password" autocomplete="current-password" required></label><label>4-digit PIN<input id="loginPin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required></label><button class="btn primary full">Unlock MY MONEY</button></form>
+ <p class="muted tiny">This local app lock is a convenience feature, not bank-grade security. Keep your device protected and export backups safely.</p></div>
+</div>
+<div id="setupScreen" class="auth-screen hidden">
+ <div class="auth-card"><div class="logo">₹</div><h1>Welcome to MY MONEY</h1><p>Create your local app password and 4-digit PIN.</p>
+ <form id="setupForm"><label>Create password<input id="newPassword" type="password" minlength="8" required placeholder="At least 8 characters"></label><label>Confirm password<input id="confirmPassword" type="password" minlength="8" required></label><label>Create 4-digit PIN<input id="newPin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required></label><button class="btn primary full">Set security & continue</button></form>
+ <p class="muted tiny">Credentials are stored locally in this browser. If you clear browser data, your local records may be lost. Back up regularly.</p></div>
+</div>
+<div id="app" class="layout hidden">
+ <aside class="sidebar">
+  <div class="brand"><div class="logo small-logo">₹</div><div><b>MY MONEY</b><small>PERSONAL FINANCE</small></div></div>
+  <div class="nav-caption">WORKSPACE</div>
+  <nav>
+   <button class="nav active" data-page="dashboard">▦ <span>Dashboard</span></button>
+   <button class="nav" data-page="transactions">⇄ <span>Transactions</span></button>
+   <button class="nav" data-page="accounts">▣ <span>Accounts</span></button>
+   <button class="nav" data-page="people">♙ <span>People & Ledger</span></button>
+   <button class="nav" data-page="dues">◷ <span>Lending & Borrowing</span></button>
+   <button class="nav" data-page="reminders">♧ <span>Reminders</span></button>
+   <button class="nav" data-page="reports">▤ <span>Reports</span></button>
+   <div class="nav-caption">PREFERENCES</div>
+   <button class="nav" data-page="settings">⚙ <span>Settings & Backup</span></button>
+  </nav>
+  <div class="side-foot">Your money, clearly tracked.<small>Local-first personal finance</small></div>
+ </aside>
+ <main class="main">
+  <header class="topbar"><div><div class="eyebrow" id="today"></div><h1 id="pageTitle">Dashboard</h1></div><div class="top-actions"><button class="btn subtle" id="themeBtn">☾ Dark mode</button><button class="btn primary" id="addTxBtn">＋ Add transaction</button></div></header>
+
+  <section id="dashboard" class="page active">
+   <div class="hero"><div><span class="hero-label">TOTAL NET BALANCE</span><h2 id="totalBalance">₹0.00</h2><p>Across all your tracked accounts</p></div><div class="hero-icon">₹</div></div>
+   <div class="stats three"><article class="stat"><span>Total credited</span><b class="positive" id="dashCredit">₹0</b><small id="dashCreditCount">0 transactions</small></article><article class="stat"><span>Total debited</span><b class="negative" id="dashDebit">₹0</b><small id="dashDebitCount">0 transactions</small></article><article class="stat"><span>Accounts</span><b id="dashAccounts">0</b><small>Cash, bank and UPI wallets</small></article></div>
+   <div class="two-col"><div class="panel"><div class="panel-head"><div><h2>Account balances</h2><p>Current balance by account</p></div><button class="link" data-go="accounts">Manage →</button></div><div id="accountSummary" class="stack empty">Add your first account to begin.</div></div>
+   <div class="panel"><div class="panel-head"><div><h2>Money movement</h2><p>All-time credited vs debited</p></div></div><div id="movementSummary" class="movement"><div class="empty">Your chart will appear after transactions.</div></div></div></div>
+   <div class="panel"><div class="panel-head"><div><h2>Recent activity</h2><p>Latest transactions</p></div><button class="link" data-go="transactions">See all →</button></div><div id="recent" class="stack empty">No transactions recorded yet.</div></div>
+  </section>
+
+  <section id="transactions" class="page">
+   <div class="toolbar"><input id="txSearch" placeholder="Search person, note, category or ID"><select id="txType"><option value="all">All types</option><option value="credit">Credit</option><option value="debit">Debit</option><option value="transfer">Transfer</option></select><select id="txAccount"><option value="all">All accounts</option></select><input type="month" id="txMonth"><button class="btn subtle" id="resetTx">Reset</button></div>
+   <div class="panel"><div class="table-wrap"><table><thead><tr><th>Date</th><th>Transaction</th><th>Account</th><th>Category</th><th>Type</th><th class="right">Amount</th><th></th></tr></thead><tbody id="txRows"></tbody></table></div><div id="txNone" class="empty hidden">No matching transactions.</div></div>
+  </section>
+
+  <section id="accounts" class="page">
+   <div class="panel-head"><div><h2>Your accounts</h2><p>Maintain separate balances for cash, bank and UPI</p></div><button class="btn primary" id="newAccount">＋ Add account</button></div>
+   <div id="accountCards" class="account-grid"></div>
+   <div class="panel"><h2>Account transfers</h2><p>Move money between your own accounts without changing your overall net worth.</p><form id="transferForm" class="inline-form"><label>From account<select id="transferFrom" required></select></label><label>To account<select id="transferTo" required></select></label><label>Amount (₹)<input id="transferAmount" type="number" min="0.01" step="0.01" required></label><label>Date<input id="transferDate" type="date" required></label><button class="btn primary">Transfer</button></form></div>
+  </section>
+
+  <section id="people" class="page">
+   <div class="panel-head"><div><h2>People & personal ledger</h2><p>Track money received from and paid to each person</p></div><button class="btn primary" id="addPersonTx">＋ Add transaction</button></div>
+   <div class="panel"><div class="table-wrap"><table><thead><tr><th>Person</th><th class="right">Received</th><th class="right">Paid</th><th class="right">Net difference</th><th></th></tr></thead><tbody id="peopleRows"></tbody></table></div><div id="peopleNone" class="empty">People will appear here after you add transactions.</div></div>
+   <div id="personLedger" class="panel hidden"><div class="panel-head"><div><h2 id="ledgerName">Ledger</h2><p id="ledgerInfo"></p></div><button class="btn subtle" id="closeLedger">Close</button></div><div id="ledgerRows" class="stack"></div></div>
+  </section>
+
+  <section id="dues" class="page">
+   <div class="panel-head"><div><h2>Lending & borrowing</h2><p>Track amounts that people owe you or that you owe others</p></div><button class="btn primary" id="addDue">＋ Add record</button></div>
+   <div class="stats two"><article class="stat"><span>People owe you</span><b class="positive" id="owedToYou">₹0</b></article><article class="stat"><span>You owe others</span><b class="negative" id="youOwe">₹0</b></article></div>
+   <div class="panel"><div class="table-wrap"><table><thead><tr><th>Person</th><th>Type</th><th>Due date</th><th class="right">Original</th><th class="right">Remaining</th><th>Status</th><th></th></tr></thead><tbody id="dueRows"></tbody></table></div><div id="dueNone" class="empty">No lending or borrowing records yet.</div></div>
+  </section>
+
+  <section id="reminders" class="page">
+   <div class="panel-head"><div><h2>Payment reminders</h2><p>Keep track of upcoming bills and expected payments</p></div><button class="btn primary" id="addReminder">＋ Add reminder</button></div>
+   <div id="reminderList" class="reminder-grid"></div>
+  </section>
+
+  <section id="reports" class="page">
+   <div class="stats three"><article class="stat"><span>All-time credited</span><b class="positive" id="repCredit">₹0</b></article><article class="stat"><span>All-time debited</span><b class="negative" id="repDebit">₹0</b></article><article class="stat"><span>Net cash flow</span><b id="repNet">₹0</b></article></div>
+   <div class="panel"><div class="panel-head"><div><h2>Monthly report</h2><p>Credit and debit by month</p></div><button class="btn subtle" id="exportCsv">Export CSV</button></div><div class="table-wrap"><table><thead><tr><th>Month</th><th class="right">Credit</th><th class="right">Debit</th><th class="right">Net</th></tr></thead><tbody id="monthlyRows"></tbody></table></div></div>
+   <div class="panel"><div class="panel-head"><div><h2>Category breakdown</h2><p>Debits grouped by category</p></div><button class="btn subtle" id="printReport">Print / Save PDF</button></div><div id="categoryRows" class="stack"></div></div>
+  </section>
+
+  <section id="settings" class="page">
+   <div class="panel settings"><h2>Appearance</h2><p>Choose how MY MONEY looks on this device.</p><div class="setting-line"><span>Dark theme</span><button class="btn subtle" id="themeSettings">Toggle theme</button></div></div>
+   <div class="panel settings"><h2>Security</h2><p>Update the local password and 4-digit PIN.</p><form id="changeSecurity" class="form-grid"><label>Current password<input id="oldPass" type="password" required></label><label>Current PIN<input id="oldPin" type="password" maxlength="4" inputmode="numeric" required></label><label>New password<input id="changePass" type="password" minlength="8" required></label><label>New 4-digit PIN<input id="changePin" type="password" maxlength="4" pattern="[0-9]{4}" required></label><button class="btn primary">Update security</button></form><p class="hint">The app lock is local-only and is not equivalent to encrypted cloud authentication.</p></div>
+   <div class="panel settings"><h2>Backup & restore</h2><p>Download all accounts, transactions, people-related records, reminders and settings.</p><div class="button-row"><button class="btn primary" id="backup">Download full backup</button><label class="btn subtle file-label">Restore backup<input type="file" id="restore" accept="application/json"></label></div><p class="hint">Backups contain personal financial information. Store them somewhere private.</p></div>
+   <div class="panel settings danger-box"><h2>Data management</h2><p>Lock the app now or permanently clear all local data.</p><div class="button-row"><button class="btn subtle" id="lockNow">Lock app</button><button class="btn danger" id="wipe">Delete all local data</button></div></div>
+   <div class="panel settings"><h2>About MY MONEY</h2><p>Version 2.0 · Indian Rupee (INR) · Local-first personal finance manager.</p><p class="hint">This version saves information in this browser on this device. It does not connect to your bank, initiate payments, or synchronize across devices. Cloud sync can be added with a properly secured backend in a future release.</p></div>
+  </section>
+ </main>
+</div>
+
+<div id="modalWrap" class="modal-wrap hidden"><form id="modalForm" class="modal"><div class="modal-head"><div><span class="eyebrow" id="modalEyebrow">NEW ENTRY</span><h2 id="modalTitle">Add transaction</h2></div><button type="button" class="x" id="modalClose">×</button></div><div id="modalContent"></div><div class="modal-actions"><button type="button" class="btn subtle" id="modalCancel">Cancel</button><button class="btn primary" id="modalSave">Save</button></div></form></div>
+<div id="toast" class="toast"></div>
+<script src="app.js"></script></body></html>
